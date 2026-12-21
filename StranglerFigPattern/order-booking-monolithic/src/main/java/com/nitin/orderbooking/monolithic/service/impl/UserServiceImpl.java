@@ -3,10 +3,13 @@ package com.nitin.orderbooking.monolithic.service.impl;
 import com.nitin.orderbooking.monolithic.dto.UserRequest;
 import com.nitin.orderbooking.monolithic.dto.UserResponse;
 import com.nitin.orderbooking.monolithic.entity.User;
+import com.nitin.orderbooking.monolithic.exception.UserNotFoundException;
 import com.nitin.orderbooking.monolithic.repository.UserRepository;
 import com.nitin.orderbooking.monolithic.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -34,5 +37,41 @@ public class UserServiceImpl implements UserService {
         userResponse.setName(savedUser.getName());
         userResponse.setEmail(savedUser.getEmail());
         return userResponse;
+    }
+
+    @Override
+    public UserResponse getUserById(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
+        UserResponse userResponse = new UserResponse();
+        userResponse.setId(user.getId());
+        userResponse.setName(user.getName());
+        userResponse.setEmail(user.getEmail());
+        return userResponse;
+    }
+
+    @Override
+    public List<UserResponse> getAllUsers() {
+        return userRepository.findAll().stream()
+                .map(user -> {
+                    UserResponse userResponse = new UserResponse();
+                    userResponse.setId(user.getId());
+                    userResponse.setName(user.getName());
+                    userResponse.setEmail(user.getEmail());
+                    return userResponse;
+                })
+                .toList();
+    }
+
+    @Override
+    public UserResponse deleteUser(Long userId) {
+            User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
+            userRepository.delete(user);
+            UserResponse userResponse = new UserResponse();
+            userResponse.setId(user.getId());
+            userResponse.setName(user.getName());
+            userResponse.setEmail(user.getEmail());
+            return userResponse;
     }
 }

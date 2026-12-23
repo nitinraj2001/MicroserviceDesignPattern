@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 public class OrderRequest {
     private double amount;
     private LocalDateTime orderDate;
-    private User user;
+    private Long userId;
     private OrderStatus orderStatus;
 
     public double getAmount() {
@@ -27,12 +27,12 @@ public class OrderRequest {
         this.orderDate = orderDate;
     }
 
-    public User getUser() {
-        return user;
+    public Long getUserId() {
+        return userId;
     }
 
-    public void setUser(User user) {
-        this.user = user;
+    public void setUserId(Long userId) {
+        this.userId = userId;
     }
 
     public OrderStatus getOrderStatus() {

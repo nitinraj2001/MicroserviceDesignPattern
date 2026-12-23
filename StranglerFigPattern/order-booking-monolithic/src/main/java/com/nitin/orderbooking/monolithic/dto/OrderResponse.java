@@ -9,14 +9,14 @@ public class OrderResponse {
     private Long orderId;
     private double totalAmount;
     private LocalDateTime orderDate;
-    private User user;
+    private Long userId;
     private OrderStatus status;
 
-    public OrderResponse(Long orderId, double totalAmount, LocalDateTime orderDate, User user, OrderStatus orderStatus) {
+    public OrderResponse(Long orderId, double totalAmount, LocalDateTime orderDate, Long userId, OrderStatus orderStatus) {
         this.orderId = orderId;
         this.totalAmount = totalAmount;
         this.orderDate = orderDate;
-        this.user = user;
+        this.userId = userId;
         this.status = orderStatus;
     }
 
@@ -44,12 +44,12 @@ public class OrderResponse {
         this.orderDate = orderDate;
     }
 
-    public User getUser() {
-        return user;
+    public Long getUserId() {
+        return userId;
     }
 
-    public void setUser(User user) {
-        this.user = user;
+    public void setUserId(Long userId) {
+        this.userId = userId;
     }
 
     public void setStatus(OrderStatus orderStatus) {

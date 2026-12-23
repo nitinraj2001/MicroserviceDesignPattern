@@ -1,5 +1,6 @@
 package com.nitin.orderbooking.monolithic.exception.global;
 
+import com.nitin.orderbooking.monolithic.exception.OrderNotFoundException;
 import com.nitin.orderbooking.monolithic.exception.UserNotFoundException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -18,5 +19,10 @@ public class GlobalExceptionHandler {
         ex.printStackTrace();
         return ResponseEntity.status(500)
                 .body("Global handler caught: " + ex.getMessage());
+    }
+
+    @ExceptionHandler(OrderNotFoundException.class)
+    public ResponseEntity<String> handleOrderNotFoundException(OrderNotFoundException ex) {
+        return ResponseEntity.status(404).body(ex.getMessage());
     }
 }

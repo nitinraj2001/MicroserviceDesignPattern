@@ -3,6 +3,12 @@ package com.nitin.orderbooking.monolithic.service;
 import com.nitin.orderbooking.monolithic.dto.OrderRequest;
 import com.nitin.orderbooking.monolithic.dto.OrderResponse;
 
+import java.util.List;
+
 public interface OrderService {
-    public OrderResponse createOrder(OrderRequest order);
+    OrderResponse createOrder(OrderRequest order);
+    List<OrderResponse> listAllOrdersByUser(Long userId);
+    OrderResponse getOrderByOrderId(Long orderId);
+
+
 }

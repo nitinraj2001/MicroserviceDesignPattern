@@ -8,11 +8,12 @@ import com.nitin.orderbooking.monolithic.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-@RestController("/api/orders")
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/orders")
 public class OrderController {
 
     @Autowired
@@ -30,5 +31,22 @@ public class OrderController {
         return ResponseEntity.status(HttpStatus.CREATED).body("Order placed by " + user.getName() +
                 " created successfully with ID: " + orderResponse.getOrderId()
                 + " waiting for payment confirmation");
+    }
+
+    @GetMapping("/{orderId}")
+    public ResponseEntity<OrderResponse> getOrder(@PathVariable String orderId) {
+        OrderResponse orderResponse = null;
+        try{
+            orderResponse = orderService.getOrderByOrderId(Long.parseLong(orderId));
+        }catch (NumberFormatException e){
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+        }
+        return ResponseEntity.ok(orderResponse);
+    }
+
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<OrderResponse>> listAllOrdersByUser(@PathVariable String userId){
+        List<OrderResponse> orders = orderService.listAllOrdersByUser(Long.parseLong(userId));
+        return ResponseEntity.ok(orders);
     }
 }

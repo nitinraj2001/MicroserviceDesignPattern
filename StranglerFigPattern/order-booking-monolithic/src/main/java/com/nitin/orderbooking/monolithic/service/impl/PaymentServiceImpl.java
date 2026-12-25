@@ -1,17 +1,18 @@
 package com.nitin.orderbooking.monolithic.service.impl;
 
 import com.nitin.orderbooking.monolithic.dto.NotificationRequest;
+import com.nitin.orderbooking.monolithic.dto.NotificationResponse;
 import com.nitin.orderbooking.monolithic.dto.PaymentRequest;
 import com.nitin.orderbooking.monolithic.dto.PaymentResponse;
 import com.nitin.orderbooking.monolithic.entity.*;
 import com.nitin.orderbooking.monolithic.exception.OrderNotFoundException;
 import com.nitin.orderbooking.monolithic.repository.OrderRepository;
 import com.nitin.orderbooking.monolithic.repository.PaymentRepository;
-import com.nitin.orderbooking.monolithic.service.NotificationService;
 import com.nitin.orderbooking.monolithic.service.PaymentService;
 import jakarta.transaction.Transactional;
-import org.aspectj.weaver.ast.Not;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 import java.util.Optional;
 
@@ -21,12 +22,12 @@ public class PaymentServiceImpl implements PaymentService {
 
     private final PaymentRepository paymentRepository;
     private final OrderRepository orderRepository;
-    private final NotificationService notificationService;
+    private final RestClient restClient;
 
-    PaymentServiceImpl(PaymentRepository paymentRepository, OrderRepository orderRepository, NotificationService notificationService){
+    PaymentServiceImpl(PaymentRepository paymentRepository, OrderRepository orderRepository, RestClient restClient){
         this.paymentRepository = paymentRepository;
         this.orderRepository = orderRepository;
-        this.notificationService = notificationService;
+        this.restClient = restClient;
     }
 
     @Override
@@ -68,11 +69,18 @@ public class PaymentServiceImpl implements PaymentService {
         orderRepository.save(order);
         Payment currentPayment = paymentRepository.save(payment);
         // Need to send notification to user for successfully payment and order confirmation
-        notificationService.createNotification(new NotificationRequest(
-                currentPayment.getOrder().getOrderId(),
-                currentPayment.getOrder().getUser().getId(),
-                NotificationType.PAYMENT_SUCCESS, payment.getTransactionReference()
-        ));
+        NotificationRequest notificationRequest = new NotificationRequest(currentPayment.getOrder().getOrderId(), currentPayment.getOrder().getUser().getId(),
+                NotificationType.PAYMENT_SUCCESS, currentPayment.getTransactionReference());
+        // Call the Notification service through rest client
+        try{
+            NotificationResponse notificationResponse = restClient.post().uri("/api/notifications")
+                    .body(notificationRequest)
+                    .retrieve()
+                    .body(NotificationResponse.class);
+        }catch(RestClientException rs){
+            System.err.println(
+                    "Payment successful, but notification delivery failed: " + rs.getMessage());
+        }
         // Now return the payment response
         return new PaymentResponse(currentPayment.getPaymentId(), currentPayment.getOrder().getOrderId(),
                 currentPayment.getOrder().getUser().getId(), currentPayment.getAmount(),

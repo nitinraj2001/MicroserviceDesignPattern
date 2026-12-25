@@ -1,16 +1,16 @@
 package com.nitin.orderbooking.monolithic.service.impl;
 
+import com.nitin.orderbooking.monolithic.dto.NotificationRequest;
 import com.nitin.orderbooking.monolithic.dto.PaymentRequest;
 import com.nitin.orderbooking.monolithic.dto.PaymentResponse;
-import com.nitin.orderbooking.monolithic.entity.Order;
-import com.nitin.orderbooking.monolithic.entity.OrderStatus;
-import com.nitin.orderbooking.monolithic.entity.Payment;
-import com.nitin.orderbooking.monolithic.entity.PaymentStatus;
+import com.nitin.orderbooking.monolithic.entity.*;
 import com.nitin.orderbooking.monolithic.exception.OrderNotFoundException;
 import com.nitin.orderbooking.monolithic.repository.OrderRepository;
 import com.nitin.orderbooking.monolithic.repository.PaymentRepository;
+import com.nitin.orderbooking.monolithic.service.NotificationService;
 import com.nitin.orderbooking.monolithic.service.PaymentService;
 import jakarta.transaction.Transactional;
+import org.aspectj.weaver.ast.Not;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -21,10 +21,12 @@ public class PaymentServiceImpl implements PaymentService {
 
     private final PaymentRepository paymentRepository;
     private final OrderRepository orderRepository;
+    private final NotificationService notificationService;
 
-    PaymentServiceImpl(PaymentRepository paymentRepository, OrderRepository orderRepository){
+    PaymentServiceImpl(PaymentRepository paymentRepository, OrderRepository orderRepository, NotificationService notificationService){
         this.paymentRepository = paymentRepository;
         this.orderRepository = orderRepository;
+        this.notificationService = notificationService;
     }
 
     @Override
@@ -65,6 +67,12 @@ public class PaymentServiceImpl implements PaymentService {
         order.setStatus(OrderStatus.CONFIRMED);
         orderRepository.save(order);
         Payment currentPayment = paymentRepository.save(payment);
+        // Need to send notification to user for successfully payment and order confirmation
+        notificationService.createNotification(new NotificationRequest(
+                currentPayment.getOrder().getOrderId(),
+                currentPayment.getOrder().getUser().getId(),
+                NotificationType.PAYMENT_SUCCESS, payment.getTransactionReference()
+        ));
         // Now return the payment response
         return new PaymentResponse(currentPayment.getPaymentId(), currentPayment.getOrder().getOrderId(),
                 currentPayment.getOrder().getUser().getId(), currentPayment.getAmount(),

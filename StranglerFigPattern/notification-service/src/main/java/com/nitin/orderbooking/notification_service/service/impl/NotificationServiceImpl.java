@@ -24,6 +24,7 @@ public class NotificationServiceImpl implements NotificationService {
     @Transactional
     @Override
     public NotificationResponse createNotification(NotificationRequest notificationRequest) {
+        System.out.println("Current thread name-> " + Thread.currentThread().getName());
         Notification notification = new Notification();
         notification.setOrderId(notificationRequest.getOrderId());
         notification.setUserId(notificationRequest.getUserId());
